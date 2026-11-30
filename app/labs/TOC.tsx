@@ -12,6 +12,8 @@ const LINKS = [
   { href: "/", id: "wd-kambaz-link", label: "Kambaz", match: () => false },
   { href: "/book/ch1", id: "wd-toc-book-link", label: "Chapter 1", match: () => false },
   { href: "https://kambaz.dev/book/ch3", id: "wd-book-ch3-link", label: "Book Ch3", match: () => false },
+  { href: "https://github.com/r4tnx/webdev-server", id: "wd-server-github-link", label: "Server Repo", match: () => false },
+  { href: "https://webdev-server-j642.onrender.com", id: "wd-server-link", label: "Server", match: () => false },
 ] as const;
 
 const linkClass =
