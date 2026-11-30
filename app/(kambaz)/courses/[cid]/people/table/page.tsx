@@ -1,33 +1,31 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { FaPlus, FaUserCircle } from "react-icons/fa";
 import { emptyUser, type User } from "../../../../account/AccountContext";
-import { useUsersStore } from "../../../../store/usersStore";
-import { useEnrollmentsStore } from "../../../../store/enrollmentsStore";
+import * as client from "../../../client";
 
 export default function PeopleTable() {
   const { cid } = useParams();
   const courseId = typeof cid === "string" ? cid : "";
-  const users = useUsersStore((state) => state.users);
-  const addUser = useUsersStore((state) => state.addUser);
-  const enrollments = useEnrollmentsStore((state) => state.enrollments);
-  const enroll = useEnrollmentsStore((state) => state.enroll);
+  const [enrolled, setEnrolled] = useState<User[]>([]);
   const [person, setPerson] = useState<User>(emptyUser);
 
-  const enrolled = users.filter((usr) =>
-    enrollments.some(
-      (enrollment) =>
-        enrollment.user === usr._id && enrollment.course === courseId,
-    ),
-  );
+  const loadUsers = useCallback(async () => {
+    setEnrolled(await client.findUsersForCourse(courseId));
+  }, [courseId]);
 
-  const addPerson = () => {
+  useEffect(() => {
+    loadUsers();
+  }, [loadUsers]);
+
+  const addPerson = async () => {
     if (person.firstName.trim() === "" && person.lastName.trim() === "") return;
-    const created = addUser(person);
-    enroll(created._id, courseId);
+    const created = await client.createUser(person);
+    await client.enrollUserInCourse(created._id, courseId);
     setPerson(emptyUser);
+    await loadUsers();
   };
 
   return (

@@ -2,6 +2,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { FaFileAlt, FaTrash } from "react-icons/fa";
 import { useAssignmentsStore } from "../../../store/assignmentsStore";
+import * as client from "../../client";
 
 export default function AssignmentItem({
   cid, aid, title, details,
@@ -12,6 +13,10 @@ export default function AssignmentItem({
   details: string;
 }) {
   const deleteAssignment = useAssignmentsStore((state) => state.deleteAssignment);
+  const onDeleteAssignment = async (assignmentId: string) => {
+    await client.deleteAssignment(assignmentId);
+    deleteAssignment(assignmentId);
+  };
   const [confirming, setConfirming] = useState(false);
   return (
     <li className="wd-assignment-list-item mb-3 flex items-start gap-3 border border-neutral-300 border-l-[3px] border-l-green-600 bg-white p-3">
@@ -62,8 +67,8 @@ export default function AssignmentItem({
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  deleteAssignment(aid);
+                onClick={async () => {
+                  await onDeleteAssignment(aid);
                   setConfirming(false);
                 }}
                 className="rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"

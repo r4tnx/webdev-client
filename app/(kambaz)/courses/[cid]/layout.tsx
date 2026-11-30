@@ -7,6 +7,7 @@ import CourseNavigation from "./Navigation";
 import Breadcrumb from "./Breadcrumb";
 import { useCoursesStore } from "../../store/coursesStore";
 import { useEnrollmentsStore } from "../../store/enrollmentsStore";
+import * as client from "../client";
 import { useAccountContext } from "../../account/AccountContext";
 
 export default function CoursesLayout({
@@ -17,11 +18,38 @@ export default function CoursesLayout({
   const { cid } = useParams();
   const courseId = typeof cid === "string" ? cid : "";
   const courses = useCoursesStore((state) => state.courses);
+  const setCourses = useCoursesStore((state) => state.setCourses);
   const course = courses.find((c) => c._id === courseId);
   const [showCourseNav, setShowCourseNav] = useState(true);
   const { currentUser } = useAccountContext();
   const enrollments = useEnrollmentsStore((state) => state.enrollments);
+  const setEnrollments = useEnrollmentsStore((state) => state.setEnrollments);
+  const [enrollmentsLoaded, setEnrollmentsLoaded] = useState(false);
   const router = useRouter();
+
+  useEffect(() => {
+    const loadCourses = async () => {
+      try {
+        setCourses(await client.fetchAllCourses());
+      } catch {
+        setCourses([]);
+      }
+    };
+    loadCourses();
+  }, [setCourses]);
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        setEnrollments(await client.findMyEnrollments());
+      } catch {
+        setEnrollments([]);
+      } finally {
+        setEnrollmentsLoaded(true);
+      }
+    };
+    load();
+  }, [setEnrollments, currentUser]);
   const enrolled =
     !currentUser ||
     enrollments.some(
@@ -29,10 +57,10 @@ export default function CoursesLayout({
     );
 
   useEffect(() => {
-    if (!enrolled) {
+    if (enrollmentsLoaded && !enrolled) {
       router.push("/dashboard");
     }
-  }, [enrolled, router]);
+  }, [enrollmentsLoaded, enrolled, router]);
 
   return (
     <div id="wd-courses">

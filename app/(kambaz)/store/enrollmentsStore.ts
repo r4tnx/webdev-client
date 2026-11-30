@@ -7,13 +7,14 @@ export type Enrollment = (typeof enrollmentsJson)[number];
 
 type EnrollmentsStore = {
   enrollments: Enrollment[];
+  setEnrollments: (enrollments: Enrollment[]) => void;
   enroll: (userId: string, courseId: string) => void;
   unenroll: (userId: string, courseId: string) => void;
-  isEnrolled: (userId: string, courseId: string) => boolean;
 };
 
-export const useEnrollmentsStore = create<EnrollmentsStore>((set, get) => ({
-  enrollments: enrollmentsJson,
+export const useEnrollmentsStore = create<EnrollmentsStore>((set) => ({
+  enrollments: [],
+  setEnrollments: (enrollments) => set({ enrollments }),
   enroll: (userId, courseId) =>
     set((state) =>
       state.enrollments.some(
@@ -33,8 +34,4 @@ export const useEnrollmentsStore = create<EnrollmentsStore>((set, get) => ({
         (e) => !(e.user === userId && e.course === courseId),
       ),
     })),
-  isEnrolled: (userId, courseId) =>
-    get().enrollments.some(
-      (e) => e.user === userId && e.course === courseId,
-    ),
 }));
