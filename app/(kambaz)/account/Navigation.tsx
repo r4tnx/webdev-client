@@ -7,11 +7,16 @@ export default function AccountNavigation() {
   const { currentUser } = useAccountContext();
   const pathname = usePathname() ?? "";
   const links = currentUser
-    ? ([{ href: "/account/profile", id: "wd-account-profile-link", label: "Profile" }] as const)
-    : ([
+    ? [
+        { href: "/account/profile", id: "wd-account-profile-link", label: "Profile" },
+        ...(currentUser.role === "ADMIN"
+          ? [{ href: "/account/users", id: "wd-account-users-link", label: "Users" }]
+          : []),
+      ]
+    : [
         { href: "/account/signin", id: "wd-account-signin-link", label: "Signin" },
         { href: "/account/signup", id: "wd-account-signup-link", label: "Signup" },
-      ] as const);
+      ];
   return (
     <div id="wd-account-navigation" className="wd list-group rounded-none text-lg">
       {links.map((link) => (

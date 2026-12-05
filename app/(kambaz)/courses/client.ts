@@ -139,16 +139,8 @@ export const createUser = async (user: unknown) => {
 };
 
 export const findUsersForCourse = async (courseId: string) => {
-  const [users, enrollments] = await Promise.all([
-    fetchAllUsers(),
-    axios.get(`${HTTP_SERVER}/api/enrollments`).then((r) => r.data),
-  ]);
-  return users.filter((user: { _id: string }) =>
-    enrollments.some(
-      (e: { user: string; course: string }) =>
-        e.user === user._id && e.course === courseId,
-    ),
-  );
+  const { data } = await axios.get(`${COURSES_API}/${courseId}/users`);
+  return data;
 };
 
 export const enrollUserInCourse = async (userId: string, courseId: string) => {
